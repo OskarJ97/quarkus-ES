@@ -1,12 +1,12 @@
-# Vert.x Microservice
+# Quarkus Microservice
 
-REST API microservice built with Vert.x 4, MongoDB, and JWT authentication.
+REST API microservice built with Quarkus, MongoDB, and JWT authentication.
 
 ## Stack
 
-- **Vert.x 4** — async/reactive HTTP server
-- **MongoDB** — persistence via `vertx-mongo-client`
-- **JWT (HS256)** — authorization via `vertx-auth-jwt`
+- **Quarkus 3.11** — REST (JAX-RS), CDI, dev mode with hot reload
+- **MongoDB** — persistence via `quarkus-mongodb-client`
+- **JWT (HS256)** — authorization via `quarkus-smallrye-jwt`
 
 ## Data model
 
@@ -43,33 +43,40 @@ Authorization header format: `Authorization: Bearer <token>`
 docker-compose up -d
 ```
 
-### 2. Prepare config
-
-Copy the example config and adjust values if needed:
+### 2. Run the app (dev mode)
 
 ```bash
-cp config.example.json config.json
-```
-
-`config.json` - excluded from git to not share secret.
-
-### 3. Build and run
-
-```bash
-mvn package
-java -jar target/vertx-microservice-1.0-SNAPSHOT.jar -conf config.json
+mvn quarkus:dev
 ```
 
 Server starts on `http://localhost:3000`.
 
+Dev UI available at `http://localhost:3000/q/dev`.
+
 ### Running from IntelliJ
 
-`Run → Edit Configurations → + → Application`
+`Run → Edit Configurations → + → Maven`
 
-| Field              | Value                                        |
-|--------------------|----------------------------------------------|
-| Main class         | `io.vertx.core.Launcher`                     |
-| Program arguments  | `run com.example.MainVerticle -conf config.json` |
+| Field           | Value        |
+|-----------------|--------------|
+| Command line    | `quarkus:dev` |
+| Working dir     | project root |
+
+## Configuration
+
+All config lives in `src/main/resources/application.properties`.
+
+| Key                              | Default                     |
+|----------------------------------|-----------------------------|
+| `quarkus.http.port`              | `3000`                      |
+| `quarkus.mongodb.connection-string` | `mongodb://localhost:27017` |
+| `quarkus.mongodb.database`       | `microservice`              |
+
+JWT key is stored in `src/main/resources/jwt-secret.jwk` (excluded from git).
+To generate a new key:
+```bash
+echo '{"kty":"oct","k":"'$(openssl rand -base64 32 | tr -d '\n')'"}' > src/main/resources/jwt-secret.jwk
+```
 
 ## Example requests
 
@@ -96,22 +103,12 @@ curl http://localhost:3000/items \
   -H "Authorization: Bearer eyJ..."
 # => [{"id":"...","name":"My item"}]
 ```
-## Configuration
-
-Default values work out of the box. Override via Vert.x config:
-
-| Key                      | Default                                        |
-|--------------------------|------------------------------------------------|
-| `mongo.connection_string`| `mongodb://localhost:27017`                    |
-| `mongo.db_name`          | `microservice`                                 |
-| `jwt.secret`             | `super-secret-key-must-be-at-least-32-chars!`  |
-
 
 ## TODO
 
 - [ ] Zastąpić SHA-256 algorytmem BCrypt (odporny na rainbow tables, wbudowana sól)
 - [ ] Dodać HTTPS — HTTP przesyła hasło plaintextem przez sieć
 - [X] Nie zwracać `err.getMessage()` klientowi w błędach 500 — generyczny komunikat, szczegóły tylko w logach
-- [X] Wymagać `jwt.secret` z konfiguracji zamiast mieć hardcoded default — fail fast przy starcie jeśli brak
-- [X] Dodać indeks unikalny na polu `login` w kolekcji `users` — teraz każdy login to full scan kolekcji
+- [X] Wymagać JWT secret z konfiguracji zamiast mieć hardcoded default — fail fast przy starcie jeśli brak
+- [X] Dodać indeks unikalny na polu `login` w kolekcji `users`
 - [X] Walidacja inputu — minimalna długość hasła, limit rozmiaru pól, format loginu
