@@ -38,10 +38,14 @@
       <artifactId>quarkus-rest-jackson</artifactId>
     </dependency>
 
-    <!-- MongoDB reaktywny -->
+    <!-- MongoDB reaktywny (Mutiny) -->
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-mongodb-client</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-mutiny</artifactId>
     </dependency>
 
     <!-- JWT -->
