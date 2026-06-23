@@ -94,6 +94,88 @@
           }
         ]
       }
+    },
+    {
+      "name": "Create Article",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "pm.collectionVariables.set('articleId', json.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/articles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Quarkus i Elasticsearch\",\n  \"content\": \"Quarkus to reaktywny framework Javowy. Elasticsearch służy do wyszukiwania.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Article by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/articles/{{articleId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Search Articles",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/articles/search?q=quarkus",
+          "host": ["{{baseUrl}}"],
+          "path": ["articles", "search"],
+          "query": [
+            {
+              "key": "q",
+              "value": "quarkus"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Delete Article",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/articles/{{articleId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      }
     }
   ]
 }

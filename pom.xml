@@ -48,6 +48,12 @@
       <artifactId>quarkus-mutiny</artifactId>
     </dependency>
 
+    <!-- Elasticsearch -->
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-elasticsearch-rest-client</artifactId>
+    </dependency>
+
     <!-- JWT -->
     <dependency>
       <groupId>io.quarkus</groupId>
